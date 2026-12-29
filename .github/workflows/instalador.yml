@@ -18,6 +18,32 @@ jobs:
       - run: pyinstaller --onefile --noconsole --name ControlPC --icon icono.ico --add-data "icono.png;." --hidden-import pystray._win32 app.py
       - run: choco install innosetup -y --no-progress
       - run: '& "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" instalador.iss'
+      - name: Probar el instalador en Windows
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Start-Process .\salida\ControlPC-Instalador.exe -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/LOG=instalacion.log' -Wait
+          $exe = "${env:ProgramFiles(x86)}\ControlPC\ControlPC.exe"
+          if (-not (Test-Path $exe)) { throw 'No se instalo el programa' }
+          $t = Get-ScheduledTask -TaskName 'Control PC'
+          if ($t.Triggers[0].CimClass.CimClassName -ne 'MSFT_TaskLogonTrigger') { throw 'La tarea no arranca al iniciar sesion' }
+          if ($t.Actions[0].Execute -ne $exe) { throw "La tarea abre otra cosa: $($t.Actions[0].Execute)" }
+          "Tarea: $($t.Principal.GroupId) nivel $($t.Principal.RunLevel)"
+          if (-not (Get-NetFirewallRule -DisplayName 'Control PC')) { throw 'Falta la regla de firewall' }
+          $p = Start-Process $exe -PassThru
+          $pagina = $null
+          foreach ($i in 1..30) {
+            Start-Sleep 2
+            try { $pagina = (Invoke-WebRequest http://127.0.0.1:8765/vincular -UseBasicParsing -TimeoutSec 15).Content; break } catch {}
+          }
+          if ($pagina -notmatch 'Vincular un celular') { throw 'La pagina de vinculacion no responde' }
+          if (-not (Get-NetTCPConnection -LocalPort 8766 -State Listen)) { throw 'No escucha al celular' }
+          "Aviso de red publica visible: $($pagina -match "role='alert'")"
+          Get-Process ControlPC | Stop-Process -Force
+          Start-Process "${env:ProgramFiles(x86)}\ControlPC\unins000.exe" -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES' -Wait
+          Start-Sleep 10
+          if (Get-ScheduledTask -TaskName 'Control PC' -ErrorAction SilentlyContinue) { throw 'La tarea quedo despues de desinstalar' }
+          'Instalador verificado'
       - uses: actions/upload-artifact@v4
         with:
           name: ControlPC-Instalador

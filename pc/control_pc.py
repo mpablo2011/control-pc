@@ -397,6 +397,21 @@ def en_espanol():
         return True
 
 
+_red = {"cuando": 0.0, "publica": False}
+
+
+def red_publica():
+    """True si Windows tiene la red como pública (el firewall no deja entrar al celular)."""
+    if time.time() - _red["cuando"] > 10:
+        try:
+            salida = subprocess.run(["powershell", "-NoProfile", "-Command", "(Get-NetConnectionProfile).NetworkCategory"],
+                                    capture_output=True, text=True, timeout=8, creationflags=SIN_VENTANA).stdout
+        except (OSError, subprocess.SubprocessError):
+            salida = ""
+        _red.update(cuando=time.time(), publica="Public" in salida)
+    return _red["publica"]
+
+
 def direcciones():
     return [f"http://{socket.gethostname().lower()}.local:{PUERTO}",
             f"http://{ip_local()}:{PUERTO}"]
@@ -413,11 +428,12 @@ button{font:inherit;border:1px solid #3a4352;background:#2a313d;color:#eef;borde
 .cafe{align-self:center;color:#eef;text-decoration:none;background:#2a313d;border:1px solid #3a4352;border-radius:999px;padding:10px 20px;font-size:14px;display:flex;gap:8px;align-items:center}
 .bar{height:6px;border-radius:3px;background:#2a313d;margin-top:12px;overflow:hidden}.bar i{display:block;height:100%;background:#2f6fed}
 .pie{text-align:center;color:#9aa4b2;font-size:12px}
+.alerta{border-color:#b84343;background:#3a1a1c;font-size:14px}
 header>div:nth-child(2){flex:1}.idioma{display:flex;border:1px solid #3a4352;border-radius:999px;overflow:hidden;align-self:flex-start}
 .idioma button{border:0;background:none;color:#9aa4b2;border-radius:0;padding:6px 10px;font-size:13px}.idioma .activo{background:#2f6fed;color:#fff;font-weight:700}"""
 
 GUION = r"""<script>
-const EN = {"Vincular un celular": "Pair a phone", "La app encuentra esta PC sola en tu Wi-Fi": "The app finds this PC on your Wi-Fi by itself", "Código de esta PC": "This PC's code", "Tiene que coincidir con el de la app": "It must match the one in the app", "Ingresá este PIN en el celular": "Enter this PIN on your phone", "Habilitar vinculación": "Enable pairing", "Quitar": "Remove", "Invitame un café": "Buy me a coffee", "Todavía no hay celulares vinculados": "No phones paired yet", "sin uso desde el arranque": "not used since startup", "El Wi-Fi de esta PC tiene que estar configurado como red privada.": "This PC's Wi-Fi must be set as a private network."};
+const EN = {"Vincular un celular": "Pair a phone", "La app encuentra esta PC sola en tu Wi-Fi": "The app finds this PC on your Wi-Fi by itself", "Código de esta PC": "This PC's code", "Tiene que coincidir con el de la app": "It must match the one in the app", "Ingresá este PIN en el celular": "Enter this PIN on your phone", "Habilitar vinculación": "Enable pairing", "Quitar": "Remove", "Invitame un café": "Buy me a coffee", "Todavía no hay celulares vinculados": "No phones paired yet", "sin uso desde el arranque": "not used since startup", "Tu Wi-Fi está como red pública: el celular no va a poder conectarse.": "Your Wi-Fi is set as a public network: your phone won't be able to connect.", "Cambialo en Configuración → Red e Internet → Wi-Fi → Red privada.": "Change it in Settings → Network & internet → Wi-Fi → Private network."};
 const PATRONES = [[/^Vinculado el (.*)$/, "Paired on $1"], [/^Último uso: (.*)$/, (m, v) => "Last used: " + (EN[v] || v)],
   [/^Vence en (\d+) segundos$/, "Expires in $1 seconds"], [/^Dirección en tu red: (.*)$/, "Address on your network: $1"]];
 let idioma; try { idioma = localStorage.getItem("idioma"); } catch (e) {}
@@ -447,6 +463,8 @@ TAZA = "<path d='M4 8h13v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM17 9h1a3 3 0 0 1 0 6h-
 
 
 def pagina_vincular():
+    alerta = ("<div class='t alerta' role='alert'><p><b>Tu Wi-Fi está como red pública: el celular no va a poder conectarse.</b></p>"
+              "<p class='r'>Cambialo en Configuración → Red e Internet → Wi-Fi → Red privada.</p></div>") if red_publica() else ""
     pin = pin_vigente()
     if pin:
         quedan = max(0, int(vinculacion["vence"] - time.time()))
@@ -469,9 +487,9 @@ def pagina_vincular():
             f"<header><span class='ico'>{dibujo(CELULAR)}</span><div><h1>Vincular un celular</h1>"
             "<p class='sub'>La app encuentra esta PC sola en tu Wi-Fi</p></div>"
             "<div class='idioma'><button data-idioma='es'>ES</button><button data-idioma='en'>EN</button></div></header>"
-            f"<div class='t'><p class='r'>Código de esta PC</p><p class='big'>{codigo_pc()}</p>"
+            f"{alerta}<div class='t'><p class='r'>Código de esta PC</p><p class='big'>{codigo_pc()}</p>"
             "<p class='r'>Tiene que coincidir con el de la app</p></div>"
             f"{alta}{filas or '<p class=pie>Todavía no hay celulares vinculados</p>'}"
             f"<a class='cafe' href='https://cafecito.app/mpablo2011' target='_blank' rel='noopener'>{dibujo(TAZA, 18)}Invitame un café</a>"
             f"<p class='pie'>Dirección en tu red: {html.escape(ip_local())}</p>"
-            "<p class='pie'>El Wi-Fi de esta PC tiene que estar configurado como red privada.</p></main>" + GUION)
+            "</main>" + GUION)

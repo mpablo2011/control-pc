@@ -30,11 +30,14 @@ input{width:100%;border-radius:16px;padding:16px;font-size:28px;text-align:cente
 .seg{display:flex;border:1px solid #3a4352;background:#2a313d;align-items:center;overflow:hidden;font-size:14px}
 .seg button{border:0;width:38px;height:100%;background:none;flex:none}.seg span{flex:1;align-self:stretch;display:flex;align-items:center;justify-content:center;margin:8px 0;border:solid #4a5466;border-width:0 1px;font-size:13px}
 .g .libre{border-style:dashed;color:#9aa4b2;font-size:14px}.g .puesto{border-style:solid;color:#eef}
-#cafe{background:none;border:0;color:#9aa4b2;font-size:14px;padding:6px 16px}#cafe svg{width:18px;height:18px}
-#avisos{position:fixed;left:16px;right:16px;bottom:10px;display:flex;flex-direction:column;gap:8px;z-index:2}
-#avisos{pointer-events:none}#avisos button{pointer-events:auto}
+#cafe{background:none;border:0;color:#9aa4b2;font-size:14px;padding:13px 16px}#cafe svg{width:18px;height:18px}
+#avisos{position:fixed;left:28px;right:28px;bottom:22px;max-width:360px;margin:0 auto;display:flex;flex-direction:column;gap:8px;z-index:2}
+#avisos{pointer-events:none}#avisos button,#sinpc{pointer-events:auto}
+#sinpc{background:#11141af5;border:1px solid #b84343;border-radius:20px;padding:14px;display:flex;flex-direction:column;gap:10px;text-align:center}
+#sinpc p{margin:0;font-size:14px}#sinpc .ancho{background:#2f6fed;border-color:#4b84f5}
+#sinpc .dos{display:flex;gap:10px}#sinpc .dos button{flex:1;min-height:46px;border-radius:14px;font-size:14px}
 #estado{background:#000d;border-radius:14px;padding:10px;text-align:center;font-size:14px}#estado:empty{display:none}
-.idioma{display:flex;border:1px solid #3a4352;border-radius:999px;overflow:hidden;flex:none}.idioma button{border:0;background:none;color:#9aa4b2;border-radius:0;padding:7px 12px;font-size:13px}.idioma .activo{background:#2f6fed;color:#fff;font-weight:700}
+.idioma{display:flex;border:1px solid #3a4352;border-radius:999px;overflow:hidden;flex:none}.idioma button{border:0;background:none;color:#9aa4b2;border-radius:0;padding:12px 17px;font-size:14px}.idioma .activo{background:#2f6fed;color:#fff;font-weight:700}
 #vinculo{position:relative}#vinculo>.idioma{position:absolute;right:16px;top:16px;margin:0}
 #pie{display:flex;width:100%;justify-content:space-between;align-items:center;padding:0 9px}#pie #cafe{padding-left:0}
 .hoja{position:fixed;inset:0;background:#000b;display:flex;align-items:flex-end;z-index:3}
@@ -77,10 +80,20 @@ input{width:100%;border-radius:16px;padding:16px;font-size:28px;text-align:cente
 <div id="avisos">
   <div id="estado" role="status"></div>
   <button id="cancelar" class="ancho" data-a="cancelar" hidden>Cancelar apagado</button>
-  <button id="reintentar" class="ancho" hidden>Buscar la PC</button>
-  <button id="manual" class="ancho" hidden>Escribir dirección</button>
-  <button id="olvidar" class="ancho" hidden>Volver a vincular</button>
+  <div id="sinpc" role="alert" hidden>
+    <p id="sinpc-texto"></p>
+    <button id="reintentar" class="ancho">Buscar la PC</button>
+    <div class="dos"><button id="manual">Escribir dirección</button><button id="olvidar">Volver a vincular</button></div>
+  </div>
 </div>
+
+<div id="pregunta" class="hoja" hidden style="z-index:5"><div style="gap:12px;padding:22px 20px">
+  <b id="p-titulo" style="font-size:19px;text-align:center"></b>
+  <span id="p-texto" style="text-align:center;color:#9aa4b2;font-size:14px"></span>
+  <input id="p-entrada" inputmode="decimal" autocomplete="off" placeholder="192.168.0.10" style="font-size:22px;letter-spacing:1px;padding:14px">
+  <button id="p-si" class="ancho"></button>
+  <button id="p-no" class="ancho">Cancelar</button>
+</div></div>
 
 <div id="panel" class="hoja" hidden><div>
   <b>Apagar la PC en</b>
@@ -109,7 +122,7 @@ input{width:100%;border-radius:16px;padding:16px;font-size:28px;text-align:cente
 <script>
 const $ = id => document.getElementById(id);
 // Idioma: el del dispositivo, salvo que se haya elegido otro
-const EN = {"Vincular": "Pair", "En la PC abrí": "On the PC open", "y tocá": "and click", "Habilitar vinculación": "Enable pairing", "PIN que muestra la PC": "PIN shown on the PC", "Vincular este celular": "Pair this phone", "Buscar de nuevo": "Search again", "Escribir dirección": "Enter address", "Apagar": "Shut down", "Suspender": "Sleep", "Programar": "Schedule", "Subir volumen": "Volume up", "Retroceder": "Rewind", "Play o pausa": "Play or pause", "Avanzar": "Forward", "Bajar volumen": "Volume down", "Silenciar": "Mute", "Siguiente": "Next", "Pantalla": "Full screen", "Saltar intro": "Skip intro", "Short anterior": "Previous Short", "Short siguiente": "Next Short", "Invitame un café": "Buy me a coffee", "Cancelar apagado": "Cancel shutdown", "Buscar la PC": "Find the PC", "Volver a vincular": "Pair again", "Apagar la PC en": "Shut down the PC in", "Cancelar apagado programado": "Cancel scheduled shutdown", "Cerrar": "Close", "Cancelar": "Cancel", "Cambiar de ventana": "Switch window", "Mirá la pantalla de la PC y movete entre las ventanas": "Look at the PC screen and move between windows", "Arriba": "Up", "Izquierda": "Left", "Derecha": "Right", "Abajo": "Down", "Elegir": "Select", "Código de tu PC:": "Your PC code:", "No encuentro la PC. Revisá que esté encendida y en el mismo Wi-Fi.": "Can't find the PC. Check that it's on and on the same Wi-Fi.", "Celular vinculado": "Phone paired", "Buscando la PC…": "Searching for the PC…", "Dirección IP de la PC": "PC IP address", "Apagado cancelado": "Shutdown cancelled", "¿Apagar la computadora en 30 segundos?": "Shut down the computer in 30 seconds?", "La PC se apaga en 30 segundos": "The PC will shut down in 30 seconds", "¿Suspender la computadora?": "Put the computer to sleep?", "Suspendiendo la PC": "Putting the PC to sleep", "La PC se apaga en": "The PC will shut down in", "Subtítulos": "Subtitles", "Ver escritorio": "Show desktop", "Cerrar pestaña": "Close tab", "Actualizar (F5)": "Refresh (F5)", "Salir (Esc)": "Exit (Esc)", "Captura": "Screenshot", "Botón": "Button", "Configurar botón": "Set up button", "Dejar vacío": "Leave empty", "Sin conexión con la PC": "No connection to the PC", "Ese botón solo funciona en el navegador": "That button only works in a web browser", "Acción desconocida": "Unknown action", "Solo red local": "Local network only", "No existe": "Not found", "Actualizá la app": "Update the app", "Orden rechazada: este celular no está vinculado": "Command rejected: this phone isn't paired", "Windows no pudo hacerlo": "Windows couldn't do it", "Vinculación cerrada. Habilitala desde la PC.": "Pairing is closed. Enable it on the PC.", "PIN incorrecto": "Wrong PIN", "Clave no válida": "Invalid key"};
+const EN = {"¿Borrar la vinculación?": "Remove the pairing?", "Si la PC solo está apagada, no hace falta.": "If the PC is just off, you don't need to.", "Borrar vinculación": "Remove pairing", "Dirección IP de la PC": "PC IP address", "La ves en la página de vinculación de la PC.": "You can see it on the PC's pairing page.", "Conectar": "Connect", "¿Apagar la computadora?": "Shut down the computer?", "Se apaga en 30 segundos. Vas a poder cancelarlo.": "It will shut down in 30 seconds. You can cancel it.", "¿Suspender la computadora?": "Put the computer to sleep?", "Sin conexión con la PC. Revisá que el celular esté en tu Wi-Fi.": "No connection to the PC. Check that your phone is on your Wi-Fi.", "¿Borrar la vinculación? Si la PC solo está apagada, no hace falta.": "Remove the pairing? If the PC is just off, you don't need to.", "Vincular": "Pair", "En la PC abrí": "On the PC open", "y tocá": "and click", "Habilitar vinculación": "Enable pairing", "PIN que muestra la PC": "PIN shown on the PC", "Vincular este celular": "Pair this phone", "Buscar de nuevo": "Search again", "Escribir dirección": "Enter address", "Apagar": "Shut down", "Suspender": "Sleep", "Programar": "Schedule", "Subir volumen": "Volume up", "Retroceder": "Rewind", "Play o pausa": "Play or pause", "Avanzar": "Forward", "Bajar volumen": "Volume down", "Silenciar": "Mute", "Siguiente": "Next", "Pantalla": "Full screen", "Saltar intro": "Skip intro", "Short anterior": "Previous Short", "Short siguiente": "Next Short", "Invitame un café": "Buy me a coffee", "Cancelar apagado": "Cancel shutdown", "Buscar la PC": "Find the PC", "Volver a vincular": "Pair again", "Apagar la PC en": "Shut down the PC in", "Cancelar apagado programado": "Cancel scheduled shutdown", "Cerrar": "Close", "Cancelar": "Cancel", "Cambiar de ventana": "Switch window", "Mirá la pantalla de la PC y movete entre las ventanas": "Look at the PC screen and move between windows", "Arriba": "Up", "Izquierda": "Left", "Derecha": "Right", "Abajo": "Down", "Elegir": "Select", "Código de tu PC:": "Your PC code:", "No encuentro la PC. Revisá que esté encendida y en el mismo Wi-Fi.": "Can't find the PC. Check that it's on and on the same Wi-Fi.", "Celular vinculado": "Phone paired", "Buscando la PC…": "Searching for the PC…", "Dirección IP de la PC": "PC IP address", "Apagado cancelado": "Shutdown cancelled", "¿Apagar la computadora en 30 segundos?": "Shut down the computer in 30 seconds?", "La PC se apaga en 30 segundos": "The PC will shut down in 30 seconds", "¿Suspender la computadora?": "Put the computer to sleep?", "Suspendiendo la PC": "Putting the PC to sleep", "La PC se apaga en": "The PC will shut down in", "Subtítulos": "Subtitles", "Ver escritorio": "Show desktop", "Cerrar pestaña": "Close tab", "Actualizar (F5)": "Refresh (F5)", "Salir (Esc)": "Exit (Esc)", "Captura": "Screenshot", "Botón": "Button", "Configurar botón": "Set up button", "Dejar vacío": "Leave empty", "Sin conexión con la PC": "No connection to the PC", "Ese botón solo funciona en el navegador": "That button only works in a web browser", "Acción desconocida": "Unknown action", "Solo red local": "Local network only", "No existe": "Not found", "Actualizá la app": "Update the app", "Orden rechazada: este celular no está vinculado": "Command rejected: this phone isn't paired", "Windows no pudo hacerlo": "Windows couldn't do it", "Vinculación cerrada. Habilitala desde la PC.": "Pairing is closed. Enable it on the PC.", "PIN incorrecto": "Wrong PIN", "Clave no válida": "Invalid key"};
 const leer = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
 const guardar = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
 const IDIOMA = leer("idioma") || (navigator.language.startsWith("es") ? "es" : "en");
@@ -130,8 +143,40 @@ const esperas = {};
 function mostrar(vinculado) {
   $("vinculo").hidden = vinculado;
   $("control").hidden = !vinculado;
+  $("avisos").hidden = !vinculado;  // la pantalla de vincular ya tiene sus botones y mensajes
 }
+// El aviso flotante se va solo para no tapar los botones de abajo
+let relojAviso;
+new MutationObserver(() => {
+  clearTimeout(relojAviso);
+  if ($("estado").textContent) relojAviso = setTimeout(() => $("estado").textContent = "", 3000);
+}).observe($("estado"), { childList: true });
+
 function aviso(texto) { texto = t(texto); $("estado").textContent = texto; $("aviso").textContent = texto; }
+
+// Problema de conexión: queda en pantalla, con sus botones, hasta que se resuelva
+function problema(texto) {
+  $("sinpc").hidden = !texto;
+  $("sinpc-texto").textContent = t(texto);
+  if (texto) $("estado").textContent = "";
+}
+
+// Preguntas con el estilo de la app, en lugar de las ventanas genéricas de Android
+function preguntar(titulo, texto, si, color, conEntrada) {
+  $("p-titulo").textContent = t(titulo);
+  $("p-texto").textContent = t(texto);
+  $("p-texto").hidden = !texto;
+  $("p-entrada").hidden = !conEntrada;
+  $("p-entrada").value = "";
+  $("p-si").textContent = t(si);
+  $("p-si").style.background = $("p-si").style.borderColor = color;
+  $("pregunta").hidden = false;
+  return new Promise(listo => {
+    const cerrar = valor => { $("pregunta").hidden = true; listo(valor); };
+    $("p-si").onclick = () => cerrar(conEntrada ? $("p-entrada").value.trim().replace(/,/g, ".") : true);
+    $("p-no").onclick = () => cerrar(false);
+  });
+}
 
 function enviar(accion) {
   if (ocupado > 2) return Promise.resolve(false);  // no acumular si la red está lenta
@@ -143,16 +188,18 @@ function alEnviar(r) {
   ocupado--;
   aviso(r.codigo === 200 ? "" : r.error);
   if (r.codigo === 200 && navigator.vibrate) navigator.vibrate(15);
-  $("olvidar").hidden = r.codigo !== 401;
+  if (r.codigo === 0) problema("Sin conexión con la PC. Revisá que el celular esté en tu Wi-Fi.");
+  else if (r.codigo === 401) problema(r.error);
+  else if (r.codigo === 200) problema("");
   esperas[r.pedido](r.codigo === 200);
   delete esperas[r.pedido];
 }
 function alConectar(r) {
   mostrar(r.vinculado);
-  $("reintentar").hidden = $("manual").hidden = r.encontrada;
-  $("olvidar").hidden = r.encontrada || !r.vinculado;
   $("codigo").textContent = r.codigo ? t("Código de tu PC:") + " " + r.codigo : "";
-  aviso(r.encontrada ? "" : "No encuentro la PC. Revisá que esté encendida y en el mismo Wi-Fi.");
+  const falta = r.encontrada ? "" : "No encuentro la PC. Revisá que esté encendida y en el mismo Wi-Fi.";
+  aviso(falta);
+  problema(r.vinculado ? falta : "");
 }
 function alVincular(r) {
   if (!r.ok) { aviso(r.error); return; }
@@ -164,9 +211,13 @@ function conectar() { aviso("Buscando la PC…"); App.conectar(); }
 
 $("conectar").onclick = () => App.vincular($("pin").value.trim());
 $("reintentar").onclick = $("reintentar2").onclick = conectar;
-$("olvidar").onclick = () => { $("olvidar").hidden = true; App.olvidar(); };
-$("manual").onclick = $("manual2").onclick = () => {
-  const ip = prompt(t("Dirección IP de la PC"));
+$("olvidar").onclick = async () => {
+  if (!await preguntar("¿Borrar la vinculación?", "Si la PC solo está apagada, no hace falta.", "Borrar vinculación", "#8d2a2a")) return;
+  problema("");
+  App.olvidar();
+};
+$("manual").onclick = $("manual2").onclick = async () => {
+  const ip = await preguntar("Dirección IP de la PC", "La ves en la página de vinculación de la PC.", "Conectar", "#2f6fed", true);
   if (ip) { aviso("Buscando la PC…"); App.direccion(ip); App.conectar(); }
 };
 
@@ -209,7 +260,7 @@ document.querySelectorAll("[data-a]").forEach(b => {
 }
 
 $("apagar").onclick = async () => {
-  if (!confirm(t("¿Apagar la computadora en 30 segundos?"))) return;
+  if (!await preguntar("¿Apagar la computadora?", "Se apaga en 30 segundos. Vas a poder cancelarlo.", "Apagar", "#8d2a2a")) return;
   if (await enviar("apagar")) {
     $("cancelar").hidden = false;
     $("estado").textContent = t("La PC se apaga en 30 segundos");
@@ -217,7 +268,7 @@ $("apagar").onclick = async () => {
 };
 
 $("suspender").onclick = async () => {
-  if (confirm(t("¿Suspender la computadora?")) && await enviar("suspender")) $("estado").textContent = t("Suspendiendo la PC");
+  if (await preguntar("¿Suspender la computadora?", "", "Suspender", "#2f6fed") && await enviar("suspender")) $("estado").textContent = t("Suspendiendo la PC");
 };
 $("programar").onclick = () => $("panel").hidden = !$("panel").hidden;
 document.querySelectorAll("[data-t]").forEach(b => b.onclick = async () => {

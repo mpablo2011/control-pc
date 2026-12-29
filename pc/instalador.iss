@@ -1,6 +1,6 @@
 [Setup]
 AppName=Control PC
-AppVersion=2.0
+AppVersion=2.1
 AppPublisher=Pablo Maroli
 DefaultDirName={autopf}\ControlPC
 DisableProgramGroupPage=yes
@@ -21,16 +21,24 @@ en.Vincular=Open and pair your phone
 
 [Files]
 Source: "dist\ControlPC.exe"; DestDir: "{app}"; Flags: ignoreversion
+Source: "tarea.ps1"; DestDir: "{app}"; Flags: ignoreversion
+
+[InstallDelete]
+Type: files; Name: "{commonstartup}\Control PC.lnk"
 
 [Icons]
 Name: "{autoprograms}\Control PC"; Filename: "{app}\ControlPC.exe"; Parameters: "--vincular"
-Name: "{commonstartup}\Control PC"; Filename: "{app}\ControlPC.exe"
 
 [Run]
+Filename: "powershell.exe"; Parameters: "-NoProfile -ExecutionPolicy Bypass -File ""{app}\tarea.ps1"""; Flags: runhidden
 Filename: "netsh"; Parameters: "advfirewall firewall delete rule name=""Control PC"""; Flags: runhidden
 Filename: "netsh"; Parameters: "advfirewall firewall add rule name=""Control PC"" dir=in action=allow protocol=TCP localport=8766 remoteip=localsubnet profile=private program=""{app}\ControlPC.exe"""; Flags: runhidden
-Filename: "{app}\ControlPC.exe"; Parameters: "--vincular"; Description: "{cm:Vincular}"; Flags: nowait postinstall runasoriginaluser
+Filename: "{app}\ControlPC.exe"; Parameters: "--vincular"; Description: "{cm:Vincular}"; Flags: nowait postinstall runasoriginaluser skipifsilent
+
+[UninstallDelete]
+Type: files; Name: "{commonstartup}\Control PC.lnk"
 
 [UninstallRun]
+Filename: "schtasks"; Parameters: "/delete /tn ""Control PC"" /f"; Flags: runhidden; RunOnceId: "tarea"
 Filename: "taskkill"; Parameters: "/f /im ControlPC.exe"; Flags: runhidden; RunOnceId: "cerrar"
 Filename: "netsh"; Parameters: "advfirewall firewall delete rule name=""Control PC"""; Flags: runhidden; RunOnceId: "firewall"
