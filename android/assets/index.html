@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Control PC</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+body{margin:0;background:#0b0d10;color:#eef;font-family:system-ui,sans-serif;height:100dvh;padding:8px;display:flex;justify-content:center}
+[hidden]{display:none!important}
+main{width:100%;max-width:400px;height:100%;min-height:640px;background:linear-gradient(#20252e,#151920);border:1px solid #303744;border-radius:36px;padding:18px 20px;display:flex;flex-direction:column;justify-content:space-between;align-items:center}
+#vinculo{justify-content:flex-start;gap:14px;min-height:0;text-align:center;overflow-y:auto}
+#vinculo>*{flex:none}#vinculo>:first-child{margin-top:auto}#vinculo>:last-child{margin-bottom:auto}
+svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+button,input{font:inherit;color:#eef;background:#2a313d;border:1px solid #3a4352;touch-action:manipulation}
+button{display:flex;align-items:center;justify-content:center;gap:6px;padding:0;font-size:15px}
+button:active{filter:brightness(1.5)}
+input{width:100%;border-radius:16px;padding:16px;font-size:28px;text-align:center;letter-spacing:6px}
+.ancho{width:100%;min-height:48px;border-radius:16px;font-size:17px;flex:none}
+.f{display:flex;width:100%;justify-content:space-between}
+.c{display:flex;flex-direction:column;align-items:center;gap:5px;font-size:12px;color:#9aa4b2;width:72px}
+.r{width:54px;height:54px;border-radius:50%}.off{background:#8d2a2a;border-color:#b84343}
+.w{position:relative;width:240px;height:240px;border-radius:50%;background:#11141a;border:1px solid #303744;flex:none}
+.w button{position:absolute;width:68px;height:68px;border-radius:50%;background:none;border:0}
+.w svg{width:28px;height:28px}
+.w .ok{width:96px;height:96px;left:71px;top:71px;background:#2a313d;border:1px solid #3a4352}.w .ok svg{width:34px;height:34px}
+.arriba{left:85px;top:2px}.abajo{left:85px;top:168px}.izq{left:2px;top:85px}.der{left:168px;top:85px}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;padding:0 9px}
+.g>button,.seg{height:50px;border-radius:16px;min-width:0}
+.seg{display:flex;border:1px solid #3a4352;background:#2a313d;align-items:center;overflow:hidden;font-size:14px}
+.seg button{border:0;width:38px;height:100%;background:none;flex:none}.seg span{flex:1;align-self:stretch;display:flex;align-items:center;justify-content:center;margin:8px 0;border:solid #4a5466;border-width:0 1px;font-size:13px}
+.g .libre{border-style:dashed;color:#9aa4b2;font-size:14px}.g .puesto{border-style:solid;color:#eef}
+#cafe{background:none;border:0;color:#9aa4b2;font-size:14px;padding:6px 16px}#cafe svg{width:18px;height:18px}
+#avisos{position:fixed;left:16px;right:16px;bottom:10px;display:flex;flex-direction:column;gap:8px;z-index:2}
+#avisos{pointer-events:none}#avisos button{pointer-events:auto}
+#estado{background:#000d;border-radius:14px;padding:10px;text-align:center;font-size:14px}#estado:empty{display:none}
+.idioma{display:flex;border:1px solid #3a4352;border-radius:999px;overflow:hidden;flex:none}.idioma button{border:0;background:none;color:#9aa4b2;border-radius:0;padding:7px 12px;font-size:13px}.idioma .activo{background:#2f6fed;color:#fff;font-weight:700}
+#vinculo{position:relative}#vinculo>.idioma{position:absolute;right:16px;top:16px;margin:0}
+#pie{display:flex;width:100%;justify-content:space-between;align-items:center;padding:0 9px}#pie #cafe{padding-left:0}
+.hoja{position:fixed;inset:0;background:#000b;display:flex;align-items:flex-end;z-index:3}
+.hoja>div{width:100%;max-height:92%;overflow:auto;background:#1d222b;border:1px solid #3a4352;border-radius:28px 28px 0 0;padding:18px;display:flex;flex-direction:column;gap:8px}
+#programar-fila button{flex:1;margin:0 4px;height:48px;border-radius:14px}
+</style>
+</head>
+<body>
+<main id="vinculo" hidden>
+  <h1>Vincular</h1>
+  <div class="idioma"><button data-idioma="es">ES</button><button data-idioma="en">EN</button></div>
+  <p>En la PC abrí <b>localhost:8765/vincular</b> y tocá <b>Habilitar vinculación</b>.</p>
+  <b id="codigo"></b>
+  <label for="pin">PIN que muestra la PC</label>
+  <input id="pin" inputmode="numeric" maxlength="6" autocomplete="off">
+  <button id="conectar" class="ancho">Vincular este celular</button>
+  <div class="estado" id="aviso" role="status"></div>
+  <button id="reintentar2" class="ancho">Buscar de nuevo</button>
+  <button id="manual2" class="ancho">Escribir dirección</button>
+</main>
+
+<main id="control" hidden>
+  <div class="f"><div class="c"><button id="apagar" class="r off" aria-label="Apagar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v9M6.6 6.6a8 8 0 1 0 10.8 0"/></svg></button><span>Apagar</span></div><div class="c"><button id="suspender" class="r " aria-label="Suspender"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14A8 8 0 1 1 10 4a7 7 0 0 0 10 10z"/></svg></button><span>Suspender</span></div><div class="c"><button id="programar" class="r " aria-label="Programar"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l4 2"/></svg></button><span>Programar</span></div></div>
+  <div class="w">
+    <button class="arriba" data-a="subir" data-rep aria-label="Subir volumen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+    <button class="izq" data-a="atras" data-rep aria-label="Retroceder"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 6 4 12l7 6zM20 6l-7 6 7 6z"/></svg></button>
+    <button class="ok" data-a="play" aria-label="Play o pausa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 6 8 6-8 6zM16 6v12M20 6v12"/></svg></button>
+    <button class="der" data-a="adelante" data-rep aria-label="Avanzar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 6 7 6-7 6zm9 0 7 6-7 6z"/></svg></button>
+    <button class="abajo" data-a="bajar" data-rep aria-label="Bajar volumen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+  </div>
+  <div class="f"><div class="c"><button data-a="mute" class="r " aria-label="Silenciar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9zM16 9l5 6M21 9l-5 6"/></svg></button><span>Silenciar</span></div><div class="c"><button data-a="siguiente" class="r " aria-label="Siguiente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 10 7-10 7zM19 5v14"/></svg></button><span>Siguiente</span></div><div class="c"><button data-a="pantalla" class="r " aria-label="Pantalla"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button><span>Pantalla</span></div><div class="c"><button data-a="cambiar" class="r " aria-label="Alt + Tab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h13v10H3zM8 19h13V9"/></svg></button><span>Alt + Tab</span></div></div>
+  <div class="g">
+    <button data-a="intro">Saltar intro</button>
+    <div class="seg"><button data-a="short_ant" aria-label="Short anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button><span>Shorts</span><button data-a="short_sig" aria-label="Short siguiente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></button></div>
+    <button class="libre" data-libre="1"></button><button class="libre" data-libre="2"></button>
+  </div>
+  <div id="pie"><button id="cafe"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5zM16 10h2a2.5 2.5 0 0 1 0 5h-2M8 3v3M12 3v3"/></svg> Invitame un café</button><div class="idioma"><button data-idioma="es">ES</button><button data-idioma="en">EN</button></div></div>
+</main>
+
+<div id="avisos">
+  <div id="estado" role="status"></div>
+  <button id="cancelar" class="ancho" data-a="cancelar" hidden>Cancelar apagado</button>
+  <button id="reintentar" class="ancho" hidden>Buscar la PC</button>
+  <button id="manual" class="ancho" hidden>Escribir dirección</button>
+  <button id="olvidar" class="ancho" hidden>Volver a vincular</button>
+</div>
+
+<div id="panel" class="hoja" hidden><div>
+  <b>Apagar la PC en</b>
+  <div class="f" id="programar-fila"><button data-t="30">30 min</button><button data-t="60">1 h</button><button data-t="120">2 h</button></div>
+  <button class="ancho" data-a="cancelar">Cancelar apagado programado</button>
+  <button class="ancho" id="cerrar-panel">Cerrar</button>
+</div></div>
+
+<div id="opciones" class="hoja" hidden><div>
+  <b id="titulo-opciones"></b>
+  <div id="lista" style="display:contents"></div>
+  <button class="ancho" id="cerrar-opciones">Cancelar</button>
+</div></div>
+
+<div id="ventanas" class="hoja" hidden><div>
+  <b style="text-align:center;font-size:18px">Cambiar de ventana</b>
+  <span style="text-align:center;color:#9aa4b2;font-size:13px">Mirá la pantalla de la PC y movete entre las ventanas</span>
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:8px 0">
+    <i></i><button data-a="elegir_arriba" aria-label="Arriba" style="height:60px;border-radius:16px"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button><i></i>
+    <button data-a="elegir_izq" aria-label="Izquierda" style="height:60px;border-radius:16px"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><button data-a="elegir_ok" style="height:60px;border-radius:16px;background:#2f6fed;border-color:#4b84f5;font-size:17px">Elegir</button><button data-a="elegir_der" aria-label="Derecha" style="height:60px;border-radius:16px"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+    <i></i><button data-a="elegir_abajo" aria-label="Abajo" style="height:60px;border-radius:16px"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></button><i></i>
+  </div>
+  <button class="ancho" id="cerrar-ventanas" data-a="salir">Cancelar</button>
+</div></div>
+
+<script>
+const $ = id => document.getElementById(id);
+// Idioma: el del dispositivo, salvo que se haya elegido otro
+const EN = {"Vincular": "Pair", "En la PC abrí": "On the PC open", "y tocá": "and click", "Habilitar vinculación": "Enable pairing", "PIN que muestra la PC": "PIN shown on the PC", "Vincular este celular": "Pair this phone", "Buscar de nuevo": "Search again", "Escribir dirección": "Enter address", "Apagar": "Shut down", "Suspender": "Sleep", "Programar": "Schedule", "Subir volumen": "Volume up", "Retroceder": "Rewind", "Play o pausa": "Play or pause", "Avanzar": "Forward", "Bajar volumen": "Volume down", "Silenciar": "Mute", "Siguiente": "Next", "Pantalla": "Full screen", "Saltar intro": "Skip intro", "Short anterior": "Previous Short", "Short siguiente": "Next Short", "Invitame un café": "Buy me a coffee", "Cancelar apagado": "Cancel shutdown", "Buscar la PC": "Find the PC", "Volver a vincular": "Pair again", "Apagar la PC en": "Shut down the PC in", "Cancelar apagado programado": "Cancel scheduled shutdown", "Cerrar": "Close", "Cancelar": "Cancel", "Cambiar de ventana": "Switch window", "Mirá la pantalla de la PC y movete entre las ventanas": "Look at the PC screen and move between windows", "Arriba": "Up", "Izquierda": "Left", "Derecha": "Right", "Abajo": "Down", "Elegir": "Select", "Código de tu PC:": "Your PC code:", "No encuentro la PC. Revisá que esté encendida y en el mismo Wi-Fi.": "Can't find the PC. Check that it's on and on the same Wi-Fi.", "Celular vinculado": "Phone paired", "Buscando la PC…": "Searching for the PC…", "Dirección IP de la PC": "PC IP address", "Apagado cancelado": "Shutdown cancelled", "¿Apagar la computadora en 30 segundos?": "Shut down the computer in 30 seconds?", "La PC se apaga en 30 segundos": "The PC will shut down in 30 seconds", "¿Suspender la computadora?": "Put the computer to sleep?", "Suspendiendo la PC": "Putting the PC to sleep", "La PC se apaga en": "The PC will shut down in", "Subtítulos": "Subtitles", "Ver escritorio": "Show desktop", "Cerrar pestaña": "Close tab", "Actualizar (F5)": "Refresh (F5)", "Salir (Esc)": "Exit (Esc)", "Captura": "Screenshot", "Botón": "Button", "Configurar botón": "Set up button", "Dejar vacío": "Leave empty", "Sin conexión con la PC": "No connection to the PC", "Ese botón solo funciona en el navegador": "That button only works in a web browser", "Acción desconocida": "Unknown action", "Solo red local": "Local network only", "No existe": "Not found", "Actualizá la app": "Update the app", "Orden rechazada: este celular no está vinculado": "Command rejected: this phone isn't paired", "Windows no pudo hacerlo": "Windows couldn't do it", "Vinculación cerrada. Habilitala desde la PC.": "Pairing is closed. Enable it on the PC.", "PIN incorrecto": "Wrong PIN", "Clave no válida": "Invalid key"};
+const leer = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+const guardar = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+const IDIOMA = leer("idioma") || (navigator.language.startsWith("es") ? "es" : "en");
+const t = s => IDIOMA === "en" && EN[s] || s;
+function traducir() {
+  document.documentElement.lang = IDIOMA;
+  document.querySelectorAll("[data-idioma]").forEach(b => {
+    b.classList.toggle("activo", b.dataset.idioma === IDIOMA);
+    b.onclick = () => { guardar("idioma", b.dataset.idioma); location.reload(); };
+  });
+  const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  for (let n; (n = w.nextNode());) { const s = n.textContent.trim(); if (s && n.parentNode.tagName !== "SCRIPT") n.textContent = n.textContent.replace(s, t(s)); }
+  document.querySelectorAll("[aria-label]").forEach(e => e.setAttribute("aria-label", t(e.getAttribute("aria-label"))));
+}
+let ocupado = 0, numero = 0;
+const esperas = {};
+
+function mostrar(vinculado) {
+  $("vinculo").hidden = vinculado;
+  $("control").hidden = !vinculado;
+}
+function aviso(texto) { texto = t(texto); $("estado").textContent = texto; $("aviso").textContent = texto; }
+
+function enviar(accion) {
+  if (ocupado > 2) return Promise.resolve(false);  // no acumular si la red está lenta
+  ocupado++;
+  return new Promise(listo => { esperas[++numero] = listo; App.enviar(accion, numero); });
+}
+// Respuestas que llegan desde la app
+function alEnviar(r) {
+  ocupado--;
+  aviso(r.codigo === 200 ? "" : r.error);
+  if (r.codigo === 200 && navigator.vibrate) navigator.vibrate(15);
+  $("olvidar").hidden = r.codigo !== 401;
+  esperas[r.pedido](r.codigo === 200);
+  delete esperas[r.pedido];
+}
+function alConectar(r) {
+  mostrar(r.vinculado);
+  $("reintentar").hidden = $("manual").hidden = r.encontrada;
+  $("olvidar").hidden = r.encontrada || !r.vinculado;
+  $("codigo").textContent = r.codigo ? t("Código de tu PC:") + " " + r.codigo : "";
+  aviso(r.encontrada ? "" : "No encuentro la PC. Revisá que esté encendida y en el mismo Wi-Fi.");
+}
+function alVincular(r) {
+  if (!r.ok) { aviso(r.error); return; }
+  $("pin").value = "";
+  mostrar(true);
+  aviso("Celular vinculado");
+}
+function conectar() { aviso("Buscando la PC…"); App.conectar(); }
+
+$("conectar").onclick = () => App.vincular($("pin").value.trim());
+$("reintentar").onclick = $("reintentar2").onclick = conectar;
+$("olvidar").onclick = () => { $("olvidar").hidden = true; App.olvidar(); };
+$("manual").onclick = $("manual2").onclick = () => {
+  const ip = prompt(t("Dirección IP de la PC"));
+  if (ip) { aviso("Buscando la PC…"); App.direccion(ip); App.conectar(); }
+};
+
+// Un toque envía una vez; mantener apretado repite en los botones con data-rep
+document.querySelectorAll("[data-a]").forEach(b => {
+  const accion = () => b.dataset.a;
+  let espera, repite;
+  const soltar = () => { clearTimeout(espera); clearInterval(repite); };
+  b.onclick = async e => {
+    if (b.hasAttribute("data-rep") && e.detail) return;  // ya se envió al apoyar el dedo
+    if (await enviar(accion()) && b.dataset.a === "cancelar") { $("cancelar").hidden = true; $("estado").textContent = t("Apagado cancelado"); }
+  };
+  if (!b.hasAttribute("data-rep")) return;
+  b.onpointerdown = () => {
+    soltar();
+    enviar(accion());
+    espera = setTimeout(() => repite = setInterval(() => enviar(accion()), 200), 450);
+  };
+  b.onpointerup = b.onpointercancel = b.onpointerleave = soltar;
+  b.oncontextmenu = e => e.preventDefault();
+});
+
+// Alt+Tab: un toque va a la última ventana; mantener apretado abre el selector
+{
+  const b = document.querySelector('[data-a="cambiar"]');
+  let espera, largo = false;
+  const soltar = () => clearTimeout(espera);
+  b.onpointerdown = () => {
+    largo = false;
+    espera = setTimeout(async () => {
+      largo = true; $("ventanas").hidden = false;
+      if (!await enviar("ventanas")) $("ventanas").hidden = true;
+    }, 600);
+  };
+  b.onpointerup = b.onpointercancel = b.onpointerleave = soltar;
+  b.oncontextmenu = e => e.preventDefault();
+  b.onclick = () => { if (!largo) enviar("cambiar"); largo = false; };
+  ["elegir_ok", "salir"].forEach(a => document.querySelector(`#ventanas [data-a="${a}"]`)
+    .addEventListener("click", () => $("ventanas").hidden = true));
+}
+
+$("apagar").onclick = async () => {
+  if (!confirm(t("¿Apagar la computadora en 30 segundos?"))) return;
+  if (await enviar("apagar")) {
+    $("cancelar").hidden = false;
+    $("estado").textContent = t("La PC se apaga en 30 segundos");
+  }
+};
+
+$("suspender").onclick = async () => {
+  if (confirm(t("¿Suspender la computadora?")) && await enviar("suspender")) $("estado").textContent = t("Suspendiendo la PC");
+};
+$("programar").onclick = () => $("panel").hidden = !$("panel").hidden;
+document.querySelectorAll("[data-t]").forEach(b => b.onclick = async () => {
+  if (await enviar("apagar_" + b.dataset.t)) $("estado").textContent = t("La PC se apaga en") + " " + b.textContent;
+});
+
+
+// Botones configurables: solo funciones de esta lista (la PC no acepta otras)
+const FUNCIONES = { subtitulos: "Subtítulos", escritorio: "Ver escritorio", cerrar_pestana: "Cerrar pestaña",
+  actualizar: "Actualizar (F5)", salir: "Salir (Esc)", captura: "Captura" };
+const MAS = '<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>';
+let editando;
+function pintar(b) {
+  const f = FUNCIONES[leer("libre" + b.dataset.libre)];
+  b.classList.toggle("puesto", !!f);
+  if (f) b.textContent = t(f); else b.innerHTML = MAS + " " + t("Botón") + " " + b.dataset.libre;
+}
+function elegir(b) {
+  editando = b;
+  $("titulo-opciones").textContent = t("Configurar botón") + " " + b.dataset.libre;
+  $("opciones").hidden = false;
+}
+Object.entries({ ...FUNCIONES, "": "Dejar vacío" }).forEach(([clave, nombre]) => {
+  const o = document.createElement("button");
+  o.className = "ancho"; o.textContent = t(nombre);
+  o.onclick = () => { guardar("libre" + editando.dataset.libre, clave); pintar(editando); $("opciones").hidden = true; };
+  $("lista").appendChild(o);
+});
+document.querySelectorAll("[data-libre]").forEach(b => {
+  let espera, largo = false;
+  const soltar = () => clearTimeout(espera);
+  pintar(b);
+  b.onpointerdown = () => { largo = false; espera = setTimeout(() => { largo = true; elegir(b); }, 600); };
+  b.onpointerup = b.onpointercancel = b.onpointerleave = soltar;
+  b.oncontextmenu = e => e.preventDefault();
+  b.onclick = () => {
+    if (largo) return;
+    const clave = leer("libre" + b.dataset.libre);
+    if (FUNCIONES[clave]) enviar(clave); else elegir(b);
+  };
+});
+$("cerrar-opciones").onclick = () => $("opciones").hidden = true;
+$("cerrar-panel").onclick = () => $("panel").hidden = true;
+$("cafe").onclick = () => App.donar();
+
+traducir();
+mostrar(App.vinculado());
+conectar();
+</script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+*.keystore
+*.pem
+dispositivos.json
+estado.txt
+__pycache__/
+build/
+dist/
+salida/
+out/
+*.spec
+*.apk
