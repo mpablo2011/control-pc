@@ -29,7 +29,11 @@ jobs:
           if ($t.Triggers[0].CimClass.CimClassName -ne 'MSFT_TaskLogonTrigger') { throw 'La tarea no arranca al iniciar sesion' }
           if ($t.Actions[0].Execute -ne $exe) { throw "La tarea abre otra cosa: $($t.Actions[0].Execute)" }
           "Tarea: $($t.Principal.GroupId) nivel $($t.Principal.RunLevel)"
-          if (-not (Get-NetFirewallRule -DisplayName 'Control PC')) { throw 'Falta la regla de firewall' }
+          $reglas = @(Get-NetFirewallApplicationFilter -Program $exe | Get-NetFirewallRule)
+          if ($reglas.Count -ne 1) { throw "Hay $($reglas.Count) reglas de firewall para el programa" }
+          $origen = ($reglas[0] | Get-NetFirewallAddressFilter).RemoteAddress
+          "Firewall: perfil $($reglas[0].Profile), origen $origen"
+          if ("$($reglas[0].Profile)" -ne 'Any' -or "$origen" -ne 'LocalSubnet') { throw 'La regla no es la esperada' }
           $p = Start-Process $exe -PassThru
           $pagina = $null
           foreach ($i in 1..30) {
@@ -38,7 +42,6 @@ jobs:
           }
           if ($pagina -notmatch 'Vincular un celular') { throw 'La pagina de vinculacion no responde' }
           if (-not (Get-NetTCPConnection -LocalPort 8766 -State Listen)) { throw 'No escucha al celular' }
-          "Aviso de red publica visible: $($pagina -match "role='alert'")"
           Get-Process ControlPC | Stop-Process -Force
           Start-Process "${env:ProgramFiles(x86)}\ControlPC\unins000.exe" -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES' -Wait
           Start-Sleep 10

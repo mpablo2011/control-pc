@@ -1,6 +1,6 @@
 [Setup]
 AppName=Control PC
-AppVersion=2.1
+AppVersion=2.2
 AppPublisher=Pablo Maroli
 DefaultDirName={autopf}\ControlPC
 DisableProgramGroupPage=yes
@@ -32,7 +32,9 @@ Name: "{autoprograms}\Control PC"; Filename: "{app}\ControlPC.exe"; Parameters: 
 [Run]
 Filename: "powershell.exe"; Parameters: "-NoProfile -ExecutionPolicy Bypass -File ""{app}\tarea.ps1"""; Flags: runhidden
 Filename: "netsh"; Parameters: "advfirewall firewall delete rule name=""Control PC"""; Flags: runhidden
-Filename: "netsh"; Parameters: "advfirewall firewall add rule name=""Control PC"" dir=in action=allow protocol=TCP localport=8766 remoteip=localsubnet profile=private program=""{app}\ControlPC.exe"""; Flags: runhidden
+; Quita las reglas que Windows haya creado para el programa, para que quede solo la siguiente
+Filename: "netsh"; Parameters: "advfirewall firewall delete rule name=all program=""{app}\ControlPC.exe"""; Flags: runhidden
+Filename: "netsh"; Parameters: "advfirewall firewall add rule name=""Control PC"" dir=in action=allow protocol=TCP localport=8766 remoteip=localsubnet profile=any program=""{app}\ControlPC.exe"""; Flags: runhidden
 Filename: "{app}\ControlPC.exe"; Parameters: "--vincular"; Description: "{cm:Vincular}"; Flags: nowait postinstall runasoriginaluser skipifsilent
 
 [UninstallDelete]

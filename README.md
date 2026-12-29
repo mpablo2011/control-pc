@@ -18,7 +18,7 @@ Control remoto de una PC con Windows desde un celular Android, por la red local.
 2. **En el celular:** instalar `ControlPC.apk` (mismo Wi-Fi que la PC).
 3. **Vincular:** en la página que se abre en la PC, tocar "Habilitar vinculación", comparar el código e ingresar el PIN.
 
-El Wi-Fi de la PC tiene que estar configurado como red privada.
+Funciona con el Wi-Fi de la PC como red pública o privada: el instalador permite conexiones solo desde tu red local.
 Windows y Android avisan que el editor es desconocido porque los archivos no tienen certificado comercial.
 
 ## Seguridad
