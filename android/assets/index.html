@@ -118,7 +118,7 @@ function traducir() {
   document.documentElement.lang = IDIOMA;
   document.querySelectorAll("[data-idioma]").forEach(b => {
     b.classList.toggle("activo", b.dataset.idioma === IDIOMA);
-    b.onclick = () => { guardar("idioma", b.dataset.idioma); location.reload(); };
+    b.onclick = () => { guardar("idioma", b.dataset.idioma); App.recargar(); };
   });
   const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   for (let n; (n = w.nextNode());) { const s = n.textContent.trim(); if (s && n.parentNode.tagName !== "SCRIPT") n.textContent = n.textContent.replace(s, t(s)); }

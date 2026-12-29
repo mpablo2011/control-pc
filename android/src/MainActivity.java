@@ -197,6 +197,17 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public void recargar() {
+            // location.reload() lo frena el bloqueo de navegación; la app sí puede recargar
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    web.reload();
+                }
+            });
+        }
+
+        @JavascriptInterface
         public void olvidar() {
             datos.edit().remove("clavePc").apply();
             pc = null;
